@@ -1,0 +1,24 @@
+{
+  "hub_name": "Kammal Entertainment",
+  "hub_update": {
+    "github_repo": "andryussouza-commits/kammal-entertainment",
+    "asset_match": ".exe"
+  },
+  "apps": [
+    {
+      "id": "exemplo-app",
+      "name": "Programa Exemplo (substitua pelo seu .exe)",
+      "author": "Kammal Entertainment",
+      "category": "Utilitários",
+      "description": "Adicione aqui os executáveis (.exe ou .zip) feitos por você e seus amigos. Basta apontar 'github_repo' para o repositório com Release ou informar 'version' e 'download_url'.",
+      "version": "1.0.0",
+      "download_url": "",
+      "github_repo": "SEU_USUARIO/meu-programa",
+      "asset_match": ".exe",
+      "executable": "MeuPrograma.exe",
+      "repo_url": "https://github.com/SEU_USUARIO/meu-programa",
+      "changelog": "Versão inicial.",
+      "tags": ["windows", "kammal"]
+    }
+  ]
+}

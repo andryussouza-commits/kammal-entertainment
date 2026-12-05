@@ -1,0 +1,34 @@
+{
+  "hub_name": "Kammal Entertainment",
+  "hub_update": {
+    "github_repo": "SEU_USUARIO/kammal-entertainment",
+    "asset_match": ".exe"
+  },
+  "apps": [
+    {
+      "id": "exemplo-app-release",
+      "name": "Meu Programa (via GitHub Release)",
+      "author": "Você",
+      "category": "Utilitários",
+      "description": "Puxa automaticamente a última versão publicada em Releases no GitHub.",
+      "github_repo": "SEU_USUARIO/meu-programa",
+      "asset_match": ".zip",
+      "executable": "MeuPrograma.exe",
+      "repo_url": "https://github.com/SEU_USUARIO/meu-programa",
+      "tags": ["windows", "util"]
+    },
+    {
+      "id": "exemplo-link-direto",
+      "name": "Outro Programa (via link direto)",
+      "author": "Amigo",
+      "category": "Jogos",
+      "description": "Usa versão e link declarados direto neste catalog.json.",
+      "version": "1.0.0",
+      "download_url": "https://github.com/SEU_USUARIO/outro-programa/releases/download/v1.0.0/jogo.zip",
+      "executable": "Jogo.exe",
+      "repo_url": "https://github.com/SEU_USUARIO/outro-programa",
+      "changelog": "Lançamento inicial!",
+      "tags": ["jogo", "coop"]
+    }
+  ]
+}

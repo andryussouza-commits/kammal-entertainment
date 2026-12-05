@@ -1,0 +1,6 @@
+/target/
+/dist/
+*.old.exe
+*.new.exe
+.hub_update*
+hub_config.json
