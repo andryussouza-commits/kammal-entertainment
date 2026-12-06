@@ -7,17 +7,24 @@ mod models;
 mod storage;
 mod version;
 
-use app::KammalHubApp;
+use app::{load_window_icon, KammalHubApp};
 use eframe::egui;
+use std::sync::Arc;
 
 fn main() -> eframe::Result<()> {
     installer::cleanup_old_exe();
 
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_title("Kammal Entertainment")
+        .with_inner_size([1120.0, 700.0])
+        .with_min_inner_size([840.0, 520.0]);
+
+    if let Some(icon) = load_window_icon() {
+        viewport = viewport.with_icon(Arc::new(icon));
+    }
+
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("Kammal Entertainment")
-            .with_inner_size([960.0, 660.0])
-            .with_min_inner_size([720.0, 480.0]),
+        viewport,
         ..Default::default()
     };
 
