@@ -135,7 +135,7 @@ impl Default for HubConfig {
         Self {
             catalog_url: "https://raw.githubusercontent.com/andryussouza-commits/kammal-entertainment/main/catalog.json".to_string(),
             hub_github_repo: "andryussouza-commits/kammal-entertainment".to_string(),
-            hub_asset_match: ".exe".to_string(),
+            hub_asset_match: "kammal-entertainment.exe".to_string(),
             install_root: default_install,
             auto_check_on_startup: true,
         }

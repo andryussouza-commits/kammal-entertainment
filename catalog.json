@@ -2,7 +2,7 @@
   "hub_name": "Kammal Entertainment",
   "hub_update": {
     "github_repo": "andryussouza-commits/kammal-entertainment",
-    "asset_match": ".exe"
+    "asset_match": "kammal-entertainment.exe"
   },
   "apps": [
     {

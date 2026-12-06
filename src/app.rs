@@ -100,7 +100,7 @@ pub struct KammalHubApp {
 
 impl KammalHubApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        apply_modern_theme(&cc.egui_ctx);
+        apply_gta6_purple_theme(&cc.egui_ctx);
         let hero_texture = load_hero_texture(&cc.egui_ctx);
 
         let state = load_state();
@@ -403,18 +403,18 @@ impl KammalHubApp {
         egui::TopBottomPanel::top("top_bar")
             .frame(
                 egui::Frame::none()
-                    .fill(Color32::from_rgb(15, 19, 29))
+                    .fill(Color32::from_rgb(19, 11, 35))
                     .inner_margin(egui::Margin::symmetric(20.0, 13.0))
-                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(35, 42, 60))),
+                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(76, 40, 137))),
             )
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    // Emblema [KE] estilizado
+                    // Emblema [KE] GTA 6 roxo neon
                     egui::Frame::none()
-                        .fill(Color32::from_rgb(109, 40, 217))
-                        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(245, 158, 11)))
-                        .rounding(Rounding::same(8.0))
-                        .inner_margin(egui::Margin::symmetric(10.0, 7.0))
+                        .fill(Color32::from_rgb(124, 58, 237))
+                        .stroke(Stroke::new(1.5_f32, Color32::from_rgb(232, 121, 249)))
+                        .rounding(Rounding::same(9.0))
+                        .inner_margin(egui::Margin::symmetric(11.0, 7.0))
                         .show(ui, |ui| {
                             ui.label(
                                 RichText::new("KE")
@@ -431,14 +431,14 @@ impl KammalHubApp {
                                 RichText::new(&self.hub_title)
                                     .size(20.0)
                                     .strong()
-                                    .color(Color32::WHITE),
+                                    .color(Color32::from_rgb(250, 245, 255)),
                             );
                             ui.add_space(4.0);
                             badge(
                                 ui,
                                 &format!("v{APP_VERSION}"),
-                                Color32::from_rgb(46, 36, 74),
-                                Color32::from_rgb(221, 214, 254),
+                                Color32::from_rgb(65, 31, 118),
+                                Color32::from_rgb(240, 171, 252),
                             );
                         });
 
@@ -450,12 +450,12 @@ impl KammalHubApp {
                                 )
                             } else if self.state.config.catalog_url.trim().is_empty() {
                                 (
-                                    Color32::from_rgb(148, 163, 184),
+                                    Color32::from_rgb(167, 139, 250),
                                     "Nenhum repositório Git configurado".to_string(),
                                 )
                             } else {
                                 (
-                                    Color32::from_rgb(34, 197, 94),
+                                    Color32::from_rgb(52, 211, 153),
                                     format!(
                                         "Conectado: {}",
                                         shorten_text(&self.state.config.catalog_url, 58)
@@ -468,7 +468,7 @@ impl KammalHubApp {
                             ui.label(
                                 RichText::new(subtitle)
                                     .size(12.0)
-                                    .color(Color32::from_rgb(148, 163, 184)),
+                                    .color(Color32::from_rgb(196, 181, 253)),
                             );
                         });
                     });
@@ -479,9 +479,9 @@ impl KammalHubApp {
                                 egui::Button::new(
                                     RichText::new("⚙ Configurações")
                                         .size(13.0)
-                                        .color(Color32::from_rgb(226, 232, 240)),
+                                        .color(Color32::from_rgb(245, 243, 255)),
                                 )
-                                .fill(Color32::from_rgb(30, 37, 54)),
+                                .fill(Color32::from_rgb(45, 27, 78)),
                             )
                             .clicked()
                         {
@@ -501,7 +501,7 @@ impl KammalHubApp {
                                 .size(13.0)
                                 .color(Color32::WHITE),
                             )
-                            .fill(Color32::from_rgb(39, 48, 70)),
+                            .fill(Color32::from_rgb(59, 33, 107)),
                         );
                         if sync_btn.clicked() {
                             self.start_sync(ctx.clone());
@@ -517,7 +517,7 @@ impl KammalHubApp {
                                         .strong()
                                         .color(Color32::WHITE),
                                 )
-                                .fill(Color32::from_rgb(217, 119, 6)),
+                                .fill(Color32::from_rgb(219, 39, 119)),
                             );
                             if upd_btn.clicked() {
                                 self.start_update_all(updates, ctx.clone());
@@ -538,16 +538,16 @@ impl KammalHubApp {
             .exact_width(296.0)
             .frame(
                 egui::Frame::none()
-                    .fill(Color32::from_rgb(13, 17, 26))
+                    .fill(Color32::from_rgb(19, 11, 35))
                     .inner_margin(egui::Margin::same(14.0))
-                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(35, 42, 60))),
+                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(76, 40, 137))),
             )
             .show(ctx, |ui| {
                 ui.vertical_centered(|ui| {
-                    // Moldura da imagem em destaque
+                    // Moldura neon estilo GTA 6 (magenta + roxo)
                     egui::Frame::none()
-                        .fill(Color32::from_rgb(20, 24, 36))
-                        .stroke(Stroke::new(1.5_f32, Color32::from_rgb(217, 119, 6)))
+                        .fill(Color32::from_rgb(27, 15, 50))
+                        .stroke(Stroke::new(1.5_f32, Color32::from_rgb(217, 70, 239)))
                         .rounding(Rounding::same(12.0))
                         .inner_margin(egui::Margin::same(4.0))
                         .show(ui, |ui| {
@@ -578,10 +578,10 @@ impl KammalHubApp {
 
                 ui.add_space(12.0);
 
-                // Card de identidade & estatísticas rápidas
+                // Card de identidade & estatísticas em roxo Vice City
                 egui::Frame::none()
-                    .fill(Color32::from_rgb(20, 25, 38))
-                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(48, 56, 79)))
+                    .fill(Color32::from_rgb(27, 17, 48))
+                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(91, 44, 165)))
                     .rounding(Rounding::same(10.0))
                     .inner_margin(egui::Margin::same(12.0))
                     .show(ui, |ui| {
@@ -595,7 +595,7 @@ impl KammalHubApp {
                             RichText::new("HUB DE PROGRAMAS & FERRAMENTAS")
                                 .size(10.5)
                                 .strong()
-                                .color(Color32::from_rgb(245, 158, 11)),
+                                .color(Color32::from_rgb(240, 171, 252)),
                         );
 
                         ui.add_space(10.0);
@@ -604,22 +604,22 @@ impl KammalHubApp {
                                 &mut cols[0],
                                 &total_apps.to_string(),
                                 "Programas",
-                                Color32::from_rgb(196, 181, 253),
+                                Color32::from_rgb(216, 180, 254),
                             );
                             stat_tile(
                                 &mut cols[1],
                                 &installed_apps.to_string(),
                                 "Instalados",
-                                Color32::from_rgb(134, 239, 172),
+                                Color32::from_rgb(110, 231, 183),
                             );
                             stat_tile(
                                 &mut cols[2],
                                 &updates_count.to_string(),
                                 "Updates",
                                 if updates_count > 0 {
-                                    Color32::from_rgb(252, 211, 77)
+                                    Color32::from_rgb(251, 191, 36)
                                 } else {
-                                    Color32::from_rgb(148, 163, 184)
+                                    Color32::from_rgb(244, 114, 182)
                                 },
                             );
                         });
@@ -630,7 +630,7 @@ impl KammalHubApp {
                                 "Baixe, abra e mantenha os executáveis da equipe sempre atualizados.",
                             )
                             .size(11.5)
-                            .color(Color32::from_rgb(148, 163, 184)),
+                            .color(Color32::from_rgb(196, 181, 253)),
                         );
                     });
             });
@@ -643,9 +643,9 @@ impl KammalHubApp {
         egui::TopBottomPanel::bottom("status_bar")
             .frame(
                 egui::Frame::none()
-                    .fill(Color32::from_rgb(14, 18, 27))
+                    .fill(Color32::from_rgb(19, 11, 35))
                     .inner_margin(egui::Margin::symmetric(20.0, 9.0))
-                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(35, 42, 60))),
+                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(76, 40, 137))),
             )
             .show(ctx, |ui| {
                 if let Some(transfer) = &self.busy_transfer {
@@ -661,6 +661,7 @@ impl KammalHubApp {
                             ui.add(
                                 egui::ProgressBar::new(frac)
                                     .desired_width(240.0)
+                                    .fill(Color32::from_rgb(147, 51, 234))
                                     .text(format!(
                                         "{:.0}% • {:.1} / {:.1} MB",
                                         frac * 100.0,
@@ -674,15 +675,15 @@ impl KammalHubApp {
                                     "{:.1} MB baixados",
                                     transfer.downloaded as f64 / 1_048_576.0
                                 ))
-                                .color(Color32::from_rgb(148, 163, 184)),
+                                .color(Color32::from_rgb(216, 180, 254)),
                             );
                         }
                     });
                 } else if let Some((msg, is_err)) = &self.status_message {
                     let color = if *is_err {
-                        Color32::from_rgb(248, 113, 113)
+                        Color32::from_rgb(251, 113, 133)
                     } else {
-                        Color32::from_rgb(148, 163, 184)
+                        Color32::from_rgb(196, 181, 253)
                     };
                     ui.label(RichText::new(msg).size(12.5).color(color));
                 }
@@ -695,8 +696,8 @@ impl KammalHubApp {
         };
 
         egui::Frame::none()
-            .fill(Color32::from_rgb(59, 28, 102))
-            .stroke(Stroke::new(1.0_f32, Color32::from_rgb(168, 85, 247)))
+            .fill(Color32::from_rgb(68, 24, 108))
+            .stroke(Stroke::new(1.5_f32, Color32::from_rgb(232, 121, 249)))
             .rounding(Rounding::same(10.0))
             .inner_margin(egui::Margin::same(14.0))
             .show(ui, |ui| {
@@ -715,7 +716,7 @@ impl KammalHubApp {
                             ui.label(
                                 RichText::new(shorten_text(notes.trim(), 130))
                                     .size(12.0)
-                                    .color(Color32::from_rgb(233, 213, 255)),
+                                    .color(Color32::from_rgb(245, 208, 254)),
                             );
                         }
                     });
@@ -727,7 +728,7 @@ impl KammalHubApp {
                                     .strong()
                                     .color(Color32::WHITE),
                             )
-                            .fill(Color32::from_rgb(147, 51, 234)),
+                            .fill(Color32::from_rgb(219, 39, 119)),
                         );
                         if btn.clicked() {
                             self.start_hub_self_update(update, ctx.clone());
@@ -760,8 +761,8 @@ impl KammalHubApp {
         let installed_count = self.installed_count();
 
         egui::Frame::none()
-            .fill(Color32::from_rgb(17, 22, 33))
-            .stroke(Stroke::new(1.0_f32, Color32::from_rgb(35, 42, 60)))
+            .fill(Color32::from_rgb(23, 14, 42))
+            .stroke(Stroke::new(1.0_f32, Color32::from_rgb(76, 40, 137)))
             .rounding(Rounding::same(10.0))
             .inner_margin(egui::Margin::symmetric(12.0, 10.0))
             .show(ui, |ui| {
@@ -790,14 +791,22 @@ impl KammalHubApp {
                     ui.label(
                         RichText::new("🔍")
                             .size(13.0)
-                            .color(Color32::from_rgb(148, 163, 184)),
+                            .color(Color32::from_rgb(216, 180, 254)),
                     );
                     ui.add(
                         egui::TextEdit::singleline(&mut self.search_query)
                             .desired_width(175.0)
+                            .text_color(Color32::from_rgb(245, 243, 255))
                             .hint_text("Buscar programa ou tag..."),
                     );
-                    if !self.search_query.is_empty() && ui.small_button("✕").clicked() {
+                    if !self.search_query.is_empty()
+                        && ui
+                            .add(
+                                egui::Button::new(RichText::new("✕").color(Color32::WHITE))
+                                    .fill(Color32::from_rgb(59, 33, 107)),
+                            )
+                            .clicked()
+                    {
                         self.search_query.clear();
                     }
 
@@ -823,8 +832,8 @@ impl KammalHubApp {
 
     fn render_onboarding(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         egui::Frame::none()
-            .fill(Color32::from_rgb(20, 25, 38))
-            .stroke(Stroke::new(1.0_f32, Color32::from_rgb(55, 65, 81)))
+            .fill(Color32::from_rgb(27, 17, 48))
+            .stroke(Stroke::new(1.0_f32, Color32::from_rgb(91, 44, 165)))
             .rounding(Rounding::same(10.0))
             .inner_margin(egui::Margin::same(20.0))
             .show(ui, |ui| {
@@ -841,13 +850,26 @@ impl KammalHubApp {
                 ui.add_space(12.0);
                 ui.horizontal(|ui| {
                     if ui
-                        .button(RichText::new("⚙ Configurar URL do Git").strong())
+                        .add(
+                            egui::Button::new(
+                                RichText::new("⚙ Configurar URL do Git")
+                                    .strong()
+                                    .color(Color32::WHITE),
+                            )
+                            .fill(Color32::from_rgb(124, 58, 237)),
+                        )
                         .clicked()
                     {
                         self.draft_config = self.state.config.clone();
                         self.show_settings = true;
                     }
-                    if ui.button("📄 Gerar catalog.json de exemplo aqui").clicked() {
+                    if ui
+                        .add(
+                            egui::Button::new("📄 Gerar catalog.json de exemplo aqui")
+                                .fill(Color32::from_rgb(45, 27, 78)),
+                        )
+                        .clicked()
+                    {
                         let sample_path = exe_dir().join("catalog.json");
                         match write_sample_catalog(&sample_path) {
                             Ok(()) => {
@@ -881,22 +903,22 @@ impl KammalHubApp {
         let (accent_color, border_color) = if has_update {
             (
                 Color32::from_rgb(245, 158, 11),
-                Color32::from_rgb(180, 83, 9),
+                Color32::from_rgb(217, 119, 6),
             )
         } else if installed.is_some() {
             (
-                Color32::from_rgb(34, 197, 94),
-                Color32::from_rgb(34, 120, 74),
+                Color32::from_rgb(52, 211, 153),
+                Color32::from_rgb(16, 185, 129),
             )
         } else {
             (
-                Color32::from_rgb(124, 58, 237),
-                Color32::from_rgb(44, 52, 74),
+                Color32::from_rgb(192, 38, 211),
+                Color32::from_rgb(91, 44, 165),
             )
         };
 
         let card_resp = egui::Frame::none()
-            .fill(Color32::from_rgb(20, 25, 38))
+            .fill(Color32::from_rgb(27, 17, 48))
             .stroke(Stroke::new(1.0_f32, border_color))
             .rounding(Rounding::same(10.0))
             .inner_margin(egui::Margin {
@@ -911,20 +933,20 @@ impl KammalHubApp {
                         RichText::new(&app.raw.name)
                             .size(16.5)
                             .strong()
-                            .color(Color32::WHITE),
+                            .color(Color32::from_rgb(250, 245, 255)),
                     );
                     badge(
                         ui,
                         &app.raw.category,
-                        Color32::from_rgb(35, 43, 62),
-                        Color32::from_rgb(203, 213, 225),
+                        Color32::from_rgb(47, 29, 84),
+                        Color32::from_rgb(233, 213, 255),
                     );
                     if let Some(ver) = &app.latest_version {
                         badge(
                             ui,
                             &format!("v{ver}"),
-                            Color32::from_rgb(56, 36, 92),
-                            Color32::from_rgb(221, 214, 254),
+                            Color32::from_rgb(88, 28, 135),
+                            Color32::from_rgb(245, 208, 254),
                         );
                     }
                     if has_update {
@@ -950,7 +972,7 @@ impl KammalHubApp {
                 ui.label(
                     RichText::new(format!("por {}", app.raw.author))
                         .size(11.5)
-                        .color(Color32::from_rgb(148, 163, 184)),
+                        .color(Color32::from_rgb(196, 181, 253)),
                 );
 
                 if !app.raw.description.trim().is_empty() {
@@ -958,7 +980,7 @@ impl KammalHubApp {
                     ui.label(
                         RichText::new(&app.raw.description)
                             .size(13.0)
-                            .color(Color32::from_rgb(203, 213, 225)),
+                            .color(Color32::from_rgb(237, 233, 254)),
                     );
                 }
 
@@ -978,8 +1000,8 @@ impl KammalHubApp {
                             badge(
                                 ui,
                                 &format!("#{tag}"),
-                                Color32::from_rgb(27, 33, 48),
-                                Color32::from_rgb(148, 163, 184),
+                                Color32::from_rgb(39, 23, 70),
+                                Color32::from_rgb(240, 171, 252),
                             );
                         }
                     });
@@ -994,7 +1016,17 @@ impl KammalHubApp {
                         } else {
                             "▸ Ver notas da versão"
                         };
-                        if ui.small_button(toggle_label).clicked() {
+                        if ui
+                            .add(
+                                egui::Button::new(
+                                    RichText::new(toggle_label)
+                                        .size(11.5)
+                                        .color(Color32::from_rgb(216, 180, 254)),
+                                )
+                                .fill(Color32::from_rgb(36, 21, 64)),
+                            )
+                            .clicked()
+                        {
                             if is_open {
                                 self.expanded_changelogs.remove(&app.raw.id);
                             } else {
@@ -1003,15 +1035,15 @@ impl KammalHubApp {
                         }
                         if is_open {
                             egui::Frame::none()
-                                .fill(Color32::from_rgb(13, 17, 26))
-                                .stroke(Stroke::new(1.0_f32, Color32::from_rgb(35, 42, 60)))
+                                .fill(Color32::from_rgb(17, 10, 31))
+                                .stroke(Stroke::new(1.0_f32, Color32::from_rgb(76, 40, 137)))
                                 .rounding(Rounding::same(6.0))
                                 .inner_margin(egui::Margin::same(9.0))
                                 .show(ui, |ui| {
                                     ui.label(
                                         RichText::new(notes.trim())
                                             .size(12.0)
-                                            .color(Color32::from_rgb(186, 198, 214)),
+                                            .color(Color32::from_rgb(221, 214, 254)),
                                     );
                                 });
                         }
@@ -1028,7 +1060,7 @@ impl KammalHubApp {
                                 egui::Button::new(
                                     RichText::new("▶ Abrir").strong().color(Color32::WHITE),
                                 )
-                                .fill(Color32::from_rgb(22, 163, 74)),
+                                .fill(Color32::from_rgb(16, 185, 129)),
                             )
                             .clicked()
                         {
@@ -1052,7 +1084,7 @@ impl KammalHubApp {
                                             .strong()
                                             .color(Color32::WHITE),
                                     )
-                                    .fill(Color32::from_rgb(217, 119, 6)),
+                                    .fill(Color32::from_rgb(219, 39, 119)),
                                 )
                                 .clicked()
                             {
@@ -1062,8 +1094,10 @@ impl KammalHubApp {
                             && ui
                                 .add_enabled(
                                     can_download,
-                                    egui::Button::new("↻ Reinstalar")
-                                        .fill(Color32::from_rgb(32, 40, 58)),
+                                    egui::Button::new(
+                                        RichText::new("↻ Reinstalar").color(Color32::WHITE),
+                                    )
+                                    .fill(Color32::from_rgb(45, 27, 78)),
                                 )
                                 .clicked()
                         {
@@ -1071,7 +1105,10 @@ impl KammalHubApp {
                         }
 
                         if ui
-                            .add(egui::Button::new("📁 Pasta").fill(Color32::from_rgb(32, 40, 58)))
+                            .add(
+                                egui::Button::new(RichText::new("📁 Pasta").color(Color32::WHITE))
+                                    .fill(Color32::from_rgb(45, 27, 78)),
+                            )
                             .clicked()
                         {
                             if let Err(e) = open_folder(&inst.install_dir) {
@@ -1084,9 +1121,9 @@ impl KammalHubApp {
                                 self.busy_transfer.is_none(),
                                 egui::Button::new(
                                     RichText::new("🗑 Desinstalar")
-                                        .color(Color32::from_rgb(252, 165, 165)),
+                                        .color(Color32::from_rgb(253, 164, 175)),
                                 )
-                                .fill(Color32::from_rgb(45, 27, 34)),
+                                .fill(Color32::from_rgb(63, 22, 45)),
                             )
                             .clicked()
                         {
@@ -1108,7 +1145,7 @@ impl KammalHubApp {
                             egui::Button::new(
                                 RichText::new("⬇ Instalar").strong().color(Color32::WHITE),
                             )
-                            .fill(Color32::from_rgb(109, 40, 217)),
+                            .fill(Color32::from_rgb(124, 58, 237)),
                         )
                         .clicked()
                     {
@@ -1122,7 +1159,10 @@ impl KammalHubApp {
                         .filter(|u| !u.trim().is_empty())
                     {
                         if ui
-                            .add(egui::Button::new("🌐 GitHub").fill(Color32::from_rgb(32, 40, 58)))
+                            .add(
+                                egui::Button::new(RichText::new("🌐 GitHub").color(Color32::WHITE))
+                                    .fill(Color32::from_rgb(45, 27, 78)),
+                            )
                             .clicked()
                         {
                             if let Err(e) = open_url(repo_url) {
@@ -1169,7 +1209,7 @@ impl KammalHubApp {
                         "Dica: links github.com/.../blob/... são convertidos automaticamente para raw.",
                     )
                     .size(11.5)
-                    .color(Color32::from_rgb(148, 163, 184)),
+                    .color(Color32::from_rgb(196, 181, 253)),
                 );
 
                 ui.add_space(10.0);
@@ -1212,7 +1252,7 @@ impl KammalHubApp {
                                     .strong()
                                     .color(Color32::WHITE),
                             )
-                            .fill(Color32::from_rgb(109, 40, 217)),
+                            .fill(Color32::from_rgb(124, 58, 237)),
                         )
                         .clicked()
                     {
@@ -1233,7 +1273,10 @@ impl KammalHubApp {
                     }
 
                     if ui
-                        .button("Exportar hub_config.json para distribuir")
+                        .add(
+                            egui::Button::new("Exportar hub_config.json para distribuir")
+                                .fill(Color32::from_rgb(45, 27, 78)),
+                        )
                         .clicked()
                     {
                         let out_path = exe_dir().join("hub_config.json");
@@ -1276,7 +1319,7 @@ impl eframe::App for KammalHubApp {
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::none()
-                    .fill(Color32::from_rgb(11, 14, 21))
+                    .fill(Color32::from_rgb(13, 8, 24))
                     .inner_margin(egui::Margin::same(18.0)),
             )
             .show(ctx, |ui| {
@@ -1285,7 +1328,7 @@ impl eframe::App for KammalHubApp {
                 if !self.warnings.is_empty() {
                     egui::Frame::none()
                         .fill(Color32::from_rgb(69, 26, 3))
-                        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(180, 83, 9)))
+                        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(217, 119, 6)))
                         .rounding(Rounding::same(8.0))
                         .inner_margin(egui::Margin::same(10.0))
                         .show(ui, |ui| {
@@ -1334,8 +1377,7 @@ impl eframe::App for KammalHubApp {
                         {
                             return false;
                         }
-                        if self.selected_author != "Todos" && app.raw.author != self.selected_author
-                        {
+                        if self.selected_author != "Todos" && app.raw.author != self.selected_author {
                             return false;
                         }
                         if !query.is_empty() {
@@ -1369,7 +1411,7 @@ impl eframe::App for KammalHubApp {
                             } else {
                                 ui.label(
                                     RichText::new("Nenhum programa encontrado com esses filtros.")
-                                        .color(Color32::from_rgb(148, 163, 184)),
+                                        .color(Color32::from_rgb(196, 181, 253)),
                                 );
                             }
                         } else {
@@ -1385,14 +1427,14 @@ impl eframe::App for KammalHubApp {
 fn tab_pill(ui: &mut egui::Ui, current: &mut FilterTab, target: FilterTab, label: &str) {
     let selected = *current == target;
     let fill = if selected {
-        Color32::from_rgb(109, 40, 217)
+        Color32::from_rgb(124, 58, 237)
     } else {
-        Color32::from_rgb(26, 32, 48)
+        Color32::from_rgb(39, 23, 70)
     };
     let text_color = if selected {
         Color32::WHITE
     } else {
-        Color32::from_rgb(203, 213, 225)
+        Color32::from_rgb(221, 214, 254)
     };
     if ui
         .add(egui::Button::new(RichText::new(label).size(12.5).color(text_color)).fill(fill))
@@ -1404,8 +1446,8 @@ fn tab_pill(ui: &mut egui::Ui, current: &mut FilterTab, target: FilterTab, label
 
 fn stat_tile(ui: &mut egui::Ui, value: &str, label: &str, value_color: Color32) {
     egui::Frame::none()
-        .fill(Color32::from_rgb(14, 18, 28))
-        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(36, 44, 63)))
+        .fill(Color32::from_rgb(19, 11, 35))
+        .stroke(Stroke::new(1.0_f32, Color32::from_rgb(76, 40, 137)))
         .rounding(Rounding::same(8.0))
         .inner_margin(egui::Margin::symmetric(6.0, 8.0))
         .show(ui, |ui| {
@@ -1419,7 +1461,7 @@ fn stat_tile(ui: &mut egui::Ui, value: &str, label: &str, value_color: Color32) 
                 ui.label(
                     RichText::new(label)
                         .size(10.5)
-                        .color(Color32::from_rgb(148, 163, 184)),
+                        .color(Color32::from_rgb(196, 181, 253)),
                 );
             });
         });
@@ -1445,21 +1487,62 @@ fn shorten_text(s: &str, max_chars: usize) -> String {
     }
 }
 
-fn apply_modern_theme(ctx: &egui::Context) {
+fn apply_gta6_purple_theme(ctx: &egui::Context) {
+    // Impede que o Windows em modo claro sobrescreva os widgets do egui para branco.
+    ctx.set_theme(egui::ThemePreference::Dark);
+
     let mut style = (*ctx.style()).clone();
-    style.visuals = egui::Visuals::dark();
-    style.visuals.panel_fill = Color32::from_rgb(11, 14, 21);
-    style.visuals.window_fill = Color32::from_rgb(17, 22, 33);
-    style.visuals.extreme_bg_color = Color32::from_rgb(13, 17, 26);
-    style.visuals.selection.bg_fill = Color32::from_rgb(109, 40, 217);
-    style.visuals.window_rounding = Rounding::same(10.0);
-    style.visuals.widgets.noninteractive.rounding = Rounding::same(7.0);
-    style.visuals.widgets.inactive.rounding = Rounding::same(7.0);
-    style.visuals.widgets.hovered.rounding = Rounding::same(7.0);
-    style.visuals.widgets.active.rounding = Rounding::same(7.0);
-    style.visuals.widgets.inactive.bg_fill = Color32::from_rgb(28, 35, 51);
-    style.visuals.widgets.hovered.bg_fill = Color32::from_rgb(40, 49, 71);
+    let mut visuals = egui::Visuals::dark();
+
+    visuals.dark_mode = true;
+    visuals.panel_fill = Color32::from_rgb(13, 8, 24);
+    visuals.window_fill = Color32::from_rgb(23, 14, 42);
+    visuals.extreme_bg_color = Color32::from_rgb(15, 9, 28);
+    visuals.faint_bg_color = Color32::from_rgb(30, 18, 54);
+    visuals.override_text_color = Some(Color32::from_rgb(245, 243, 255));
+    visuals.selection.bg_fill = Color32::from_rgb(124, 58, 237);
+    visuals.selection.stroke = Stroke::new(1.0_f32, Color32::from_rgb(232, 121, 249));
+    visuals.window_stroke = Stroke::new(1.0_f32, Color32::from_rgb(91, 44, 165));
+    visuals.window_rounding = Rounding::same(10.0);
+
+    // Noninteractive (labels, separadores, botões desabilitados)
+    visuals.widgets.noninteractive.bg_fill = Color32::from_rgb(27, 17, 48);
+    visuals.widgets.noninteractive.weak_bg_fill = Color32::from_rgb(27, 17, 48);
+    visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(65, 35, 118));
+    visuals.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(196, 181, 253));
+    visuals.widgets.noninteractive.rounding = Rounding::same(7.0);
+
+    // Inactive (botões, dropdowns e inputs em repouso)
+    visuals.widgets.inactive.bg_fill = Color32::from_rgb(45, 27, 78);
+    visuals.widgets.inactive.weak_bg_fill = Color32::from_rgb(45, 27, 78);
+    visuals.widgets.inactive.bg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(91, 44, 165));
+    visuals.widgets.inactive.fg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(245, 243, 255));
+    visuals.widgets.inactive.rounding = Rounding::same(7.0);
+
+    // Hovered
+    visuals.widgets.hovered.bg_fill = Color32::from_rgb(76, 40, 137);
+    visuals.widgets.hovered.weak_bg_fill = Color32::from_rgb(76, 40, 137);
+    visuals.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(232, 121, 249));
+    visuals.widgets.hovered.fg_stroke = Stroke::new(1.0_f32, Color32::WHITE);
+    visuals.widgets.hovered.rounding = Rounding::same(7.0);
+
+    // Active / Open
+    visuals.widgets.active.bg_fill = Color32::from_rgb(124, 58, 237);
+    visuals.widgets.active.weak_bg_fill = Color32::from_rgb(124, 58, 237);
+    visuals.widgets.active.bg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(240, 171, 252));
+    visuals.widgets.active.fg_stroke = Stroke::new(1.0_f32, Color32::WHITE);
+    visuals.widgets.active.rounding = Rounding::same(7.0);
+
+    visuals.widgets.open.bg_fill = Color32::from_rgb(59, 33, 107);
+    visuals.widgets.open.weak_bg_fill = Color32::from_rgb(59, 33, 107);
+    visuals.widgets.open.bg_stroke = Stroke::new(1.0_f32, Color32::from_rgb(232, 121, 249));
+    visuals.widgets.open.fg_stroke = Stroke::new(1.0_f32, Color32::WHITE);
+    visuals.widgets.open.rounding = Rounding::same(7.0);
+
+    style.visuals = visuals;
     style.spacing.button_padding = Vec2::new(11.0, 6.5);
     style.spacing.item_spacing = Vec2::new(8.0, 6.0);
+
+    ctx.set_style_of(egui::Theme::Dark, style.clone());
     ctx.set_style(style);
 }

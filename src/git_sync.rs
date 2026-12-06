@@ -47,8 +47,6 @@ pub fn normalize_git_raw_url(input: &str) -> String {
         return String::new();
     }
 
-    // Ex: https://github.com/user/repo/blob/main/catalog.json
-    //  -> https://raw.githubusercontent.com/user/repo/main/catalog.json
     if let Some(rest) = trimmed.strip_prefix("https://github.com/") {
         let parts: Vec<&str> = rest.split('/').collect();
         if parts.len() >= 5 && parts[2] == "blob" {
@@ -59,8 +57,6 @@ pub fn normalize_git_raw_url(input: &str) -> String {
         }
     }
 
-    // Ex: https://gitlab.com/user/repo/-/blob/main/catalog.json
-    //  -> https://gitlab.com/user/repo/-/raw/main/catalog.json
     if trimmed.contains("gitlab.com/") && trimmed.contains("/-/blob/") {
         return trimmed.replace("/-/blob/", "/-/raw/");
     }
@@ -113,7 +109,133 @@ fn load_catalog_json(source: &str) -> Result<Catalog, String> {
         .map_err(|e| format!("JSON do catalog.json inválido: {e}"))
 }
 
-fn fetch_latest_github_release(repo: &str) -> Result<GithubRelease, String> {
+fn extract_tag_between<'a>(haystack: &'a str, start_marker: &str, end_marker: &str) -> Option<&'a str> {
+    let start = haystack.find(start_marker)? + start_marker.len();
+    let rest = &haystack[start..];
+    let end = rest.find(end_marker)?;
+    Some(&rest[..end])
+}
+
+fn clean_atom_html(raw: &str) -> String {
+    let unescaped = raw
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&amp;", "&")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("<br>", "\n")
+        .replace("<br/>", "\n")
+        .replace("<br />", "\n")
+        .replace("</p>", "\n")
+        .replace("</li>", "\n");
+
+    let mut out = String::with_capacity(unescaped.len());
+    let mut in_tag = false;
+    for ch in unescaped.chars() {
+        match ch {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            _ if !in_tag => out.push(ch),
+            _ => {}
+        }
+    }
+    out.trim().to_string()
+}
+
+fn parse_releases_atom(xml: &str, repo: &str, known_filename: Option<&str>) -> Result<GithubRelease, String> {
+    let entry_start = xml
+        .find("<entry>")
+        .ok_or_else(|| format!("Repositório {repo} ainda não possui releases publicadas."))?;
+    let entry_end = xml[entry_start..]
+        .find("</entry>")
+        .map(|i| entry_start + i)
+        .unwrap_or(xml.len());
+    let entry = &xml[entry_start..entry_end];
+
+    let tag_from_link = extract_tag_between(entry, "/releases/tag/", "\"");
+    let tag_from_id = extract_tag_between(entry, "<id>", "</id>")
+        .and_then(|id| id.rsplit('/').next());
+
+    let tag_name = tag_from_link
+        .or(tag_from_id)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| format!("Não foi possível identificar a tag da release em {repo}."))?
+        .to_string();
+
+    let body = extract_tag_between(entry, "<content type=\"html\">", "</content>")
+        .or_else(|| extract_tag_between(entry, "<content>", "</content>"))
+        .map(clean_atom_html)
+        .filter(|s| !s.is_empty());
+
+    let mut assets = Vec::new();
+    if let Some(fname) = known_filename.map(str::trim).filter(|f| !f.is_empty()) {
+        assets.push(GithubAsset {
+            name: fname.to_string(),
+            browser_download_url: format!(
+                "https://github.com/{repo}/releases/download/{tag_name}/{fname}"
+            ),
+        });
+    }
+
+    Ok(GithubRelease {
+        tag_name,
+        body,
+        assets,
+    })
+}
+
+/// Detecta se já temos o nome exato do arquivo (ex: `GProxy.exe`) para evitar rate-limit da API REST do GitHub.
+fn detect_known_filename(asset_match: Option<&str>, executable: Option<&str>) -> Option<String> {
+    if let Some(pat) = asset_match.map(str::trim).filter(|p| !p.is_empty()) {
+        let lower = pat.to_lowercase();
+        let is_exact_name = (lower.ends_with(".exe")
+            || lower.ends_with(".zip")
+            || lower.ends_with(".bat")
+            || lower.ends_with(".py")
+            || lower.ends_with(".ps1"))
+            && !pat.starts_with('.')
+            && !pat.contains('*');
+        if is_exact_name {
+            return Some(pat.to_string());
+        }
+    }
+
+    if let Some(exe) = executable.map(str::trim).filter(|e| !e.is_empty()) {
+        if !exe.contains('/') && !exe.contains('\\') {
+            return Some(exe.to_string());
+        }
+    }
+
+    None
+}
+
+fn fetch_release_via_atom(repo: &str, known_filename: Option<&str>) -> Result<GithubRelease, String> {
+    let agent = http_agent();
+    let atom_url = format!("https://github.com/{repo}/releases.atom");
+    let resp = agent
+        .get(&atom_url)
+        .set("Cache-Control", "no-cache")
+        .call()
+        .map_err(|e| format!("Falha ao consultar releases de {repo}: {e}"))?;
+    let xml = resp
+        .into_string()
+        .map_err(|e| format!("Erro ao ler feed de releases de {repo}: {e}"))?;
+    parse_releases_atom(&xml, repo, known_filename)
+}
+
+fn fetch_latest_github_release(
+    repo: &str,
+    known_filename: Option<&str>,
+) -> Result<GithubRelease, String> {
+    // Se já sabemos o nome do arquivo (ex: GProxy.exe), usamos releases.atom direto:
+    // nunca sofre rate limit (403) da API REST do GitHub!
+    if known_filename.is_some() {
+        if let Ok(rel) = fetch_release_via_atom(repo, known_filename) {
+            return Ok(rel);
+        }
+    }
+
     let agent = http_agent();
     let latest_url = format!("https://api.github.com/repos/{repo}/releases/latest");
     match agent
@@ -125,21 +247,24 @@ fn fetch_latest_github_release(repo: &str) -> Result<GithubRelease, String> {
             .into_json::<GithubRelease>()
             .map_err(|e| format!("Erro ao ler release de {repo}: {e}")),
         Err(ureq::Error::Status(404, _)) => {
-            // Se não houver release marcada como "latest" (ex: só pre-release), pega a primeira da lista.
             let list_url = format!("https://api.github.com/repos/{repo}/releases?per_page=1");
-            let resp = agent
+            match agent
                 .get(&list_url)
                 .set("Accept", "application/vnd.github+json")
                 .call()
-                .map_err(|e| format!("Erro ao listar releases de {repo}: {e}"))?;
-            let list = resp
-                .into_json::<Vec<GithubRelease>>()
-                .map_err(|e| format!("Erro ao ler lista de releases de {repo}: {e}"))?;
-            list.into_iter()
-                .next()
-                .ok_or_else(|| format!("Repositório {repo} ainda não possui releases publicadas."))
+            {
+                Ok(resp) => {
+                    let list = resp
+                        .into_json::<Vec<GithubRelease>>()
+                        .map_err(|e| format!("Erro ao ler lista de releases de {repo}: {e}"))?;
+                    list.into_iter().next().ok_or_else(|| {
+                        format!("Repositório {repo} ainda não possui releases publicadas.")
+                    })
+                }
+                Err(_) => fetch_release_via_atom(repo, known_filename),
+            }
         }
-        Err(e) => Err(format!("Falha ao consultar GitHub Releases de {repo}: {e}")),
+        Err(_) => fetch_release_via_atom(repo, known_filename),
     }
 }
 
@@ -161,7 +286,6 @@ fn pick_best_asset<'a>(
         }
     }
 
-    // Prioriza arquivos executáveis / compactados comuns no Windows.
     for ext in [".exe", ".zip", ".bat", ".py", ".ps1"] {
         if let Some(found) = assets
             .iter()
@@ -187,9 +311,10 @@ fn resolve_app(app: CatalogApp) -> ResolvedApp {
 
     if let Some(repo_raw) = app.github_repo.as_deref() {
         if let Some(repo) = normalize_github_repo(repo_raw) {
-            // Não consulta API se for o placeholder de exemplo.
             if !repo.starts_with("SEU_USUARIO/") {
-                match fetch_latest_github_release(&repo) {
+                let known_file =
+                    detect_known_filename(app.asset_match.as_deref(), app.executable.as_deref());
+                match fetch_latest_github_release(&repo, known_file.as_deref()) {
                     Ok(rel) => {
                         latest_version = Some(normalize_version(&rel.tag_name));
                         if changelog.as_deref().unwrap_or("").trim().is_empty() {
@@ -260,7 +385,9 @@ fn resolve_hub_update(
 
     if let Some(repo) = normalize_github_repo(repo_candidate) {
         if !repo.starts_with("SEU_USUARIO/") {
-            let rel = fetch_latest_github_release(&repo)?;
+            let known_file =
+                detect_known_filename(Some(asset_match), Some("kammal-entertainment.exe"));
+            let rel = fetch_latest_github_release(&repo, known_file.as_deref())?;
             version = Some(normalize_version(&rel.tag_name));
             if changelog.as_deref().unwrap_or("").trim().is_empty() {
                 changelog = rel.body.filter(|b| !b.trim().is_empty());
@@ -336,6 +463,29 @@ mod tests {
         assert_eq!(
             normalize_git_raw_url("https://gitlab.com/user/repo/-/blob/main/catalog.json"),
             "https://gitlab.com/user/repo/-/raw/main/catalog.json"
+        );
+    }
+
+    #[test]
+    fn parses_github_releases_atom_feed() {
+        let sample_atom = r#"<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>tag:github.com,2008:Repository/123/v1.0.0</id>
+    <link rel="alternate" type="text/html" href="https://github.com/andryussouza-commits/gproxy/releases/tag/v1.0.0"/>
+    <title>GProxy v1.0.0</title>
+    <content type="html">&lt;p&gt;Proxy transparente SOCKS5.&lt;/p&gt;</content>
+  </entry>
+</feed>"#;
+
+        let rel =
+            parse_releases_atom(sample_atom, "andryussouza-commits/gproxy", Some("GProxy.exe"))
+                .unwrap();
+        assert_eq!(rel.tag_name, "v1.0.0");
+        assert_eq!(rel.body.as_deref(), Some("Proxy transparente SOCKS5."));
+        assert_eq!(
+            rel.assets[0].browser_download_url,
+            "https://github.com/andryussouza-commits/gproxy/releases/download/v1.0.0/GProxy.exe"
         );
     }
 
