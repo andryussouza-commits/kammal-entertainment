@@ -296,31 +296,63 @@ pub fn launch_app(installed: &InstalledApp) -> Result<(), String> {
         .unwrap_or("")
         .to_lowercase();
 
-    let mut cmd = match ext.as_str() {
+    let spawn_result = match ext.as_str() {
         "py" => {
             let mut c = Command::new("python");
             c.arg(&installed.executable_path);
-            c
+            c.current_dir(work_dir).spawn()
         }
         "ps1" => {
             let mut c = Command::new("powershell");
             c.args(["-ExecutionPolicy", "Bypass", "-File"])
                 .arg(&installed.executable_path);
-            c
+            c.current_dir(work_dir).spawn()
         }
         "bat" | "cmd" => {
             let mut c = Command::new("cmd");
             c.args(["/C"]).arg(&installed.executable_path);
-            c
+            c.current_dir(work_dir).spawn()
         }
-        _ => Command::new(&installed.executable_path),
+        _ => Command::new(&installed.executable_path)
+            .current_dir(work_dir)
+            .spawn(),
     };
 
-    cmd.current_dir(work_dir)
-        .spawn()
-        .map_err(|e| format!("Erro ao abrir {}: {e}", installed.executable_path.display()))?;
-
-    Ok(())
+    match spawn_result {
+        Ok(_) => Ok(()),
+        // ERROR_ELEVATION_REQUIRED (740): executáveis com requireAdministrator no manifest (ex: GProxy)
+        Err(e) if e.raw_os_error() == Some(740) => {
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                const CREATE_NO_WINDOW: u32 = 0x08000000;
+                Command::new("cmd")
+                    .args(["/C", "start", ""])
+                    .arg(&installed.executable_path)
+                    .current_dir(work_dir)
+                    .creation_flags(CREATE_NO_WINDOW)
+                    .spawn()
+                    .map_err(|err| {
+                        format!(
+                            "Erro ao solicitar elevação para {}: {err}",
+                            installed.executable_path.display()
+                        )
+                    })?;
+                Ok(())
+            }
+            #[cfg(not(windows))]
+            {
+                Err(format!(
+                    "Erro ao abrir {}: {e}",
+                    installed.executable_path.display()
+                ))
+            }
+        }
+        Err(e) => Err(format!(
+            "Erro ao abrir {}: {e}",
+            installed.executable_path.display()
+        )),
+    }
 }
 
 pub fn uninstall_app(installed: &InstalledApp) -> Result<(), String> {

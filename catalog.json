@@ -6,19 +6,28 @@
   },
   "apps": [
     {
-      "id": "exemplo-app",
-      "name": "Programa Exemplo (substitua pelo seu .exe)",
-      "author": "Kammal Entertainment",
-      "category": "Utilitários",
-      "description": "Adicione aqui os executáveis (.exe ou .zip) feitos por você e seus amigos. Basta apontar 'github_repo' para o repositório com Release ou informar 'version' e 'download_url'.",
-      "version": "1.0.0",
-      "download_url": "",
-      "github_repo": "SEU_USUARIO/meu-programa",
-      "asset_match": ".exe",
-      "executable": "MeuPrograma.exe",
-      "repo_url": "https://github.com/SEU_USUARIO/meu-programa",
-      "changelog": "Versão inicial.",
-      "tags": ["windows", "kammal"]
+      "id": "ragnarok-auto-login",
+      "name": "Auto Login Ragnarok (Monitor de Bots)",
+      "author": "Andryus (Kammal Entertainment)",
+      "category": "Ragnarok / Automação",
+      "description": "Monitora clientes e bots do Ragnarok, faz auto-start/auto-login, minimiza janelas automaticamente e realiza recuperação de quedas.",
+      "github_repo": "andryussouza-commits/ragnarok-auto-login",
+      "asset_match": "MonitorBotsNovo.exe",
+      "executable": "MonitorBotsNovo.exe",
+      "repo_url": "https://github.com/andryussouza-commits/ragnarok-auto-login",
+      "tags": ["ragnarok", "auto-login", "automação"]
+    },
+    {
+      "id": "gproxy",
+      "name": "GProxy (Proxy SOCKS5 por .exe)",
+      "author": "Andryus (Kammal Entertainment)",
+      "category": "Rede / Proxy",
+      "description": "Proxy transparente SOCKS5 por executável (.exe) para Windows x64 baseado em WinDivert, com bloqueio contra vazamento de IP (UDP/IPv6). Requer Administrador.",
+      "github_repo": "andryussouza-commits/gproxy",
+      "asset_match": "GProxy.exe",
+      "executable": "GProxy.exe",
+      "repo_url": "https://github.com/andryussouza-commits/gproxy",
+      "tags": ["proxy", "socks5", "windivert", "ragnarok"]
     }
   ]
 }
