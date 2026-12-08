@@ -1,3 +1,4 @@
+use crate::audio::MusicPlayer;
 use crate::git_sync::{normalize_git_raw_url, sync_from_git, SyncOutput};
 use crate::installer::{
     install_or_update_app, launch_app, open_folder, open_url, perform_hub_self_update,
@@ -94,6 +95,9 @@ pub struct KammalHubApp {
     show_settings: bool,
     draft_config: HubConfig,
 
+    music_player: Option<MusicPlayer>,
+    audio_error: Option<String>,
+
     tx: Sender<BgEvent>,
     rx: Receiver<BgEvent>,
 }
@@ -105,6 +109,10 @@ impl KammalHubApp {
 
         let state = load_state();
         let draft_config = state.config.clone();
+        let (music_player, audio_error) = match MusicPlayer::start_default() {
+            Ok(player) => (Some(player), None),
+            Err(err) => (None, Some(err)),
+        };
         let (tx, rx) = mpsc::channel();
 
         let mut app = Self {
@@ -124,6 +132,8 @@ impl KammalHubApp {
             expanded_changelogs: HashSet::new(),
             show_settings: false,
             draft_config,
+            music_player,
+            audio_error,
             tx,
             rx,
         };
@@ -528,7 +538,7 @@ impl KammalHubApp {
             });
     }
 
-    fn render_right_hero_panel(&self, ctx: &egui::Context) {
+    fn render_right_hero_panel(&mut self, ctx: &egui::Context) {
         let total_apps = self.catalog_apps.len();
         let installed_apps = self.installed_count();
         let updates_count = self.apps_with_updates().len();
@@ -559,7 +569,7 @@ impl KammalHubApp {
                                 } else {
                                     1.35
                                 };
-                                let max_h = (ui.available_height() - 185.0).max(220.0);
+                                let max_h = (ui.available_height() - 275.0).max(160.0);
                                 let mut w = avail_w;
                                 let mut h = w * aspect;
                                 if h > max_h {
@@ -632,6 +642,93 @@ impl KammalHubApp {
                             .size(11.5)
                             .color(Color32::from_rgb(196, 181, 253)),
                         );
+                    });
+
+                ui.add_space(10.0);
+
+                // Player da música do Hub (inicia em 10% + botão de mudo)
+                egui::Frame::none()
+                    .fill(Color32::from_rgb(27, 17, 48))
+                    .stroke(Stroke::new(1.0_f32, Color32::from_rgb(91, 44, 165)))
+                    .rounding(Rounding::same(10.0))
+                    .inner_margin(egui::Margin::same(12.0))
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                RichText::new("🎵 MÚSICA DO HUB")
+                                    .size(11.5)
+                                    .strong()
+                                    .color(Color32::from_rgb(240, 171, 252)),
+                            );
+                        });
+                        ui.label(
+                            RichText::new("Flower In A Hurricane")
+                                .size(12.5)
+                                .strong()
+                                .color(Color32::WHITE),
+                        );
+                        ui.add_space(6.0);
+
+                        if let Some(player) = &mut self.music_player {
+                            let mut vol_pct = if player.is_muted() {
+                                0
+                            } else {
+                                (player.volume() * 100.0).round() as u32
+                            };
+                            ui.horizontal(|ui| {
+                                ui.spacing_mut().slider_width = 104.0;
+                                let slider = ui.add(
+                                    egui::Slider::new(&mut vol_pct, 0..=100).show_value(false),
+                                );
+                                if slider.changed() {
+                                    player.set_volume(vol_pct as f32 / 100.0);
+                                }
+
+                                ui.label(
+                                    RichText::new(format!("{vol_pct:>3}%"))
+                                        .size(11.5)
+                                        .monospace()
+                                        .color(Color32::from_rgb(233, 213, 255)),
+                                );
+
+                                let (mute_label, mute_fill, mute_tip) = if player.is_muted() {
+                                    (
+                                        "🔇 Mudo",
+                                        Color32::from_rgb(190, 24, 93),
+                                        "Ativar som",
+                                    )
+                                } else {
+                                    (
+                                        "🔊 Som",
+                                        Color32::from_rgb(59, 33, 107),
+                                        "Tirar o som",
+                                    )
+                                };
+                                ui.scope(|ui| {
+                                    ui.spacing_mut().button_padding = Vec2::new(7.0, 4.0);
+                                    if ui
+                                        .add(
+                                            egui::Button::new(
+                                                RichText::new(mute_label)
+                                                    .size(11.5)
+                                                    .color(Color32::WHITE),
+                                            )
+                                            .fill(mute_fill),
+                                        )
+                                        .on_hover_text(mute_tip)
+                                        .clicked()
+                                    {
+                                        player.toggle_mute();
+                                    }
+                                });
+                            });
+                        } else if let Some(err) = &self.audio_error {
+                            ui.label(
+                                RichText::new(shorten_text(err, 42))
+                                    .size(11.0)
+                                    .color(Color32::from_rgb(251, 113, 133)),
+                            );
+                        }
                     });
             });
     }

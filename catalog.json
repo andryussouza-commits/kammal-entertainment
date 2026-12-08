@@ -28,6 +28,18 @@
       "executable": "GProxy.exe",
       "repo_url": "https://github.com/andryussouza-commits/gproxy",
       "tags": ["proxy", "socks5", "windivert", "ragnarok"]
+    },
+    {
+      "id": "criar-horda-wow",
+      "name": "CriarHorda WoW",
+      "author": "Andryus (Kammal Entertainment)",
+      "category": "World of Warcraft / Automação",
+      "description": "Utilitário para criação de personagens Horda no World of Warcraft.",
+      "github_repo": "andryussouza-commits/criar-horda-wow",
+      "asset_match": "CriarHorda.exe",
+      "executable": "CriarHorda.exe",
+      "repo_url": "https://github.com/andryussouza-commits/criar-horda-wow",
+      "tags": ["wow", "horda", "automação"]
     }
   ]
 }
