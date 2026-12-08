@@ -5,7 +5,7 @@ use crate::version::{is_newer_version, normalize_version};
 use serde::Deserialize;
 use std::fs;
 use std::path::Path;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const USER_AGENT: &str = concat!("KammalEntertainment/", env!("CARGO_PKG_VERSION"));
 
@@ -83,6 +83,15 @@ fn normalize_github_repo(raw: &str) -> Option<String> {
     }
 }
 
+fn append_cache_buster(url: &str) -> String {
+    let ts = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let sep = if url.contains('?') { '&' } else { '?' };
+    format!("{url}{sep}_cb={ts}")
+}
+
 fn load_catalog_json(source: &str) -> Result<Catalog, String> {
     let normalized = normalize_git_raw_url(source);
     if normalized.is_empty() {
@@ -91,8 +100,9 @@ fn load_catalog_json(source: &str) -> Result<Catalog, String> {
 
     let raw_text = if normalized.starts_with("http://") || normalized.starts_with("https://") {
         let agent = http_agent();
+        let request_url = append_cache_buster(&normalized);
         let resp = agent
-            .get(&normalized)
+            .get(&request_url)
             .set("Cache-Control", "no-cache")
             .call()
             .map_err(|e| format!("Erro ao baixar catálogo do Git ({normalized}): {e}"))?;
@@ -212,7 +222,7 @@ fn detect_known_filename(asset_match: Option<&str>, executable: Option<&str>) ->
 
 fn fetch_release_via_atom(repo: &str, known_filename: Option<&str>) -> Result<GithubRelease, String> {
     let agent = http_agent();
-    let atom_url = format!("https://github.com/{repo}/releases.atom");
+    let atom_url = append_cache_buster(&format!("https://github.com/{repo}/releases.atom"));
     let resp = agent
         .get(&atom_url)
         .set("Cache-Control", "no-cache")
@@ -534,5 +544,14 @@ mod tests {
         );
 
         let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn appends_cache_buster_safely() {
+        let plain = append_cache_buster("https://raw.githubusercontent.com/u/r/main/catalog.json");
+        assert!(plain.contains("?_cb="));
+
+        let with_query = append_cache_buster("https://example.com/catalog.json?token=abc");
+        assert!(with_query.contains("&token=") || with_query.contains("?token=abc&_cb="));
     }
 }
