@@ -47,15 +47,15 @@
       "author": "Kammal",
       "category": "Streaming / Compartilhamento de tela",
       "description": "Transmita jogos e aplicativos no Windows e assista às lives do seu grupo. A entrada usa a chave do grupo ou um convite privado.",
-      "version": "0.1.0",
-      "download_url": "https://github.com/andryussouza-commits/kammal-entertainment/releases/download/klive-v0.1.0/klive-portable.zip",
       "executable": "klive-desktop.exe",
-      "changelog": "Build ae1c101 para Windows x64 com player compacto, prévia da transmissão e contagem de espectadores no catálogo de salas.",
       "tags": [
         "windows",
         "streaming",
         "compartilhamento de tela"
-      ]
+      ],
+      "github_repo": "Kammal137/KLive-downloads",
+      "asset_match": "klive-portable.zip",
+      "repo_url": "https://github.com/Kammal137/KLive-downloads"
     }
   ]
 }
