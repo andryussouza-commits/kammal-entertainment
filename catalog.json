@@ -10,7 +10,7 @@
       "name": "Auto Login Ragnarok (Monitor de Bots)",
       "author": "Andryus (Kammal Entertainment)",
       "category": "Ragnarok / Automação",
-      "description": "Monitora clientes e bots do Ragnarok, faz auto-start/auto-login, minimiza janelas automaticamente e realiza recuperação de quedas.",
+      "description": "Monitora clientes e bots do Ragnarok, faz auto-start/auto-login, login em lote com perfil e mapa, minimiza janelas automaticamente e realiza recuperação de quedas.",
       "github_repo": "andryussouza-commits/ragnarok-auto-login",
       "asset_match": "MonitorBotsNovo.exe",
       "executable": "MonitorBotsNovo.exe",
